@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Tu Nombre] — Desarrollador Full-Stack</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --bg-soft:#111827; --card:#141c2e; --line:#1f2a40;
+    --txt:#e8edf7; --muted:#9aa7c0; --accent:#5b8cff; --accent-2:#38e1b0;
+    --max:1080px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f8fc; --bg-soft:#eef2f9; --card:#ffffff; --line:#e2e8f4;
+           --txt:#111827; --muted:#5a6880; --accent:#2f6bff; --accent-2:#0bb389; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--txt);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  /* NAV */
+  header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{font-weight:700;letter-spacing:.3px}
+  .brand span{color:var(--accent)}
+  nav.links a{color:var(--muted);margin-left:22px;font-size:.93rem;transition:color .2s}
+  nav.links a:hover{color:var(--txt)}
+  @media(max-width:640px){nav.links{display:none}}
+  /* HERO */
+  .hero{padding:84px 0 64px;border-bottom:1px solid var(--line);
+    background:radial-gradient(1200px 400px at 70% -10%,color-mix(in srgb,var(--accent) 18%,transparent),transparent)}
+  .eyebrow{display:inline-block;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent-2);font-weight:600;margin-bottom:14px}
+  .hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;font-weight:800;letter-spacing:-.5px}
+  .hero h1 em{color:var(--accent);font-style:normal}
+  .hero p.lead{margin-top:20px;max-width:640px;font-size:1.12rem;color:var(--muted)}
+  .cta{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;
+    font-weight:600;font-size:.95rem;transition:transform .15s,box-shadow .2s,background .2s}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+  .btn.primary:hover{transform:translateY(-2px)}
+  .btn.ghost{border:1px solid var(--line);color:var(--txt)}
+  .btn.ghost:hover{border-color:var(--accent)}
+  /* SECTION */
+  section{padding:70px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+  h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;letter-spacing:-.3px;margin-bottom:18px}
+  .sub{color:var(--muted);max-width:680px;margin-bottom:34px}
+  /* SERVICES */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;transition:transform .18s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+  .card h3{font-size:1.05rem;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:.93rem}
+  .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;
+    background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:1.2rem}
+  /* PROJECTS */
+  .project{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:28px}
+  .shot{aspect-ratio:16/8;background:
+      repeating-linear-gradient(45deg,var(--bg-soft),var(--bg-soft) 14px,transparent 14px,transparent 28px),
+      var(--card);
+    display:grid;place-items:center;color:var(--muted);font-size:.9rem;text-align:center;border-bottom:1px solid var(--line);padding:20px}
+  .shot small{display:block;opacity:.75;margin-top:6px;font-size:.78rem}
+  .pbody{padding:26px}
+  .pbody h3{font-size:1.3rem;margin-bottom:6px}
+  .tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .tag{font-size:.76rem;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);
+    color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+  .plist{margin:14px 0 0;padding-left:0;list-style:none}
+  .plist li{position:relative;padding-left:24px;margin-bottom:8px;color:var(--muted);font-size:.94rem}
+  .plist li::before{content:"";position:absolute;left:4px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--accent-2)}
+  .impact{margin-top:16px;padding:14px 16px;border-left:3px solid var(--accent-2);
+    background:color-mix(in srgb,var(--accent-2) 8%,transparent);border-radius:0 10px 10px 0;font-size:.94rem}
+  /* STACK */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 15px;font-size:.9rem;font-weight:500}
+  /* CONTACT */
+  .contact{text-align:center;background:var(--bg-soft)}
+  .contact h2{margin-bottom:10px}
+  .contact .cta{justify-content:center}
+  footer{padding:30px 0;text-align:center;color:var(--muted);font-size:.85rem}
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px;opacity:.8}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">[Tu Nombre]<span>.</span></div>
+    <nav class="links">
+      <a href="#servicios">Servicios</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#stack">Stack</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Desarrollador Full-Stack</span>
+    <h1>Dashboards de control, ticketeras y <em>sistemas internos en producción</em>.</h1>
+    <p class="lead">Reemplazo el caos de los Excel sueltos y los mails por una sola plataforma ordenada:
+      con usuarios, permisos, trazabilidad e integraciones con las herramientas que ya usás.</p>
+    <div class="cta">
+      <a class="btn primary" href="#contacto">Trabajemos juntos</a>
+      <a class="btn ghost" href="#proyectos">Ver proyectos</a>
+    </div>
+  </div>
+</div>
+
+<!-- SOBRE MI -->
+<section id="sobremi">
+  <div class="wrap">
+    <div class="kicker">Sobre mí</div>
+    <h2>Software que queda funcionando, no una demo que corre en mi compu.</h2>
+    <p class="sub">Desarrollo aplicaciones web internas que ya están en producción en un organismo público,
+      dando servicio a áreas técnicas, proveedores externos y administradores. Me enfoco en que el sistema sea
+      confiable y fácil de usar: login seguro, roles bien definidos, registro de auditoría, notificaciones por
+      mail y copias de seguridad automáticas. Entrego algo desplegado, en uso y mantenible.</p>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="wrap">
+    <div class="kicker">Servicios</div>
+    <h2>Qué puedo construir para vos</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">▦</div><h3>Dashboards de gestión</h3><p>Paneles de control con KPIs, mapas e indicadores en tiempo real.</p></div>
+      <div class="card"><div class="ico">◫</div><h3>Ticketeras / Mesa de ayuda</h3><p>Estados, prioridades, derivaciones, historial y notificaciones por mail.</p></div>
+      <div class="card"><div class="ico">◴</div><h3>Sistemas internos a medida</h3><p>Múltiples perfiles de usuario, permisos finos y trazabilidad completa.</p></div>
+      <div class="card"><div class="ico">⇄</div><h3>Integraciones</h3><p>Excel, OneDrive, Google Sheets y APIs externas (ej. GPS).</p></div>
+      <div class="card"><div class="ico">☁</div><h3>Despliegue y operación</h3><p>Servidor propio o nube, Docker, autenticación, auditoría y backups.</p></div>
+      <div class="card"><div class="ico">▶</div><h3>App móvil (PWA)</h3><p>El mismo sistema, instalable y usable desde el celular.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROYECTOS -->
+<section id="proyectos">
+  <div class="wrap">
+    <div class="kicker">Proyectos</div>
+    <h2>Casos reales en producción</h2>
+    <p class="sub">Sistemas internos usados por un municipio de la Provincia de Buenos Aires. Por ser de un
+      organismo público, las imágenes son capturas con los datos sensibles redactados.</p>
+
+    <!-- CASO 1 -->
+    <article class="project">
+      <div class="shot">📷 Captura del dashboard (datos redactados)
+        <small>Reemplazar por imagen real con IPs, nombres y ubicaciones tapados</small></div>
+      <div class="pbody">
+        <h3>Portal de seguimiento de proyecto territorial</h3>
+        <p style="color:var(--muted)">Portal web interno para gestionar la instalación de cámaras de seguridad
+          en todo un partido: avance, conectividad, control de calidad, fotos, planos y observaciones,
+          centralizados en un dashboard con mapa e indicadores.</p>
+        <ul class="plist">
+          <li>Sincronización automática desde un Excel en OneDrive cada pocos minutos, con la carga web con prioridad.</li>
+          <li>Tres perfiles con permisos distintos (administrador, técnico/municipio y proveedores de internet).</li>
+          <li>Historial completo por punto: quién cambió qué y cuándo, con fotos como respaldo.</li>
+          <li>Gestión de fotos, planos en PDF, chat interno y avisos por mail ante cada cambio de estado.</li>
+        </ul>
+        <div class="impact"><strong>Impacto:</strong> seguimiento en tiempo real del proyecto completo y
+          trazabilidad total, con cada actor reportando su avance directamente.</div>
+        <div class="tagrow">
+          <span class="tag">Node.js</span><span class="tag">JavaScript</span><span class="tag">HTML/CSS</span>
+          <span class="tag">Docker</span><span class="tag">Leaflet</span><span class="tag">Chart.js</span>
+          <span class="tag">SheetJS</span><span class="tag">jsPDF</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- CASO 2 -->
+    <article class="project">
+      <div class="shot">📷 Captura del sistema de tickets y flota (datos redactados)
+        <small>Reemplazar por imágenes reales con patentes, nombres y URLs tapados</small></div>
+      <div class="pbody">
+        <h3>Sistema de soporte técnico y control de flota</h3>
+        <p style="color:var(--muted)">Plataforma interna que unifica la mesa de ayuda técnica (tickets) y el
+          control de una flota de vehículos operativos, accesible desde PC y como app en el celular.</p>
+        <ul class="plist">
+          <li><strong>Ticketera:</strong> pedidos con número de seguimiento, dos mesas de soporte, derivación a proveedores, invitación de terceros y notificaciones por mail en cada etapa.</li>
+          <li><strong>Control de flota:</strong> estado de cada vehículo, carga de fallas, dictamen mecánico, reparaciones programadas y lectura automática de una planilla de Google Sheets.</li>
+          <li><strong>GPS:</strong> control cada 10 minutos que distingue fallas de equipo de falta de batería.</li>
+          <li><strong>Seguridad:</strong> código por mail para administradores, cierre de sesión por inactividad, auditoría y backup diario.</li>
+        </ul>
+        <div class="impact"><strong>Impacto:</strong> en todo momento se sabe qué está roto, quién lo está
+          resolviendo y qué vehículos están listos para operar.</div>
+        <div class="tagrow">
+          <span class="tag">Stack por completar</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="wrap">
+    <div class="kicker">Stack</div>
+    <h2>Con qué trabajo</h2>
+    <div class="chips">
+      <span class="chip">Node.js</span><span class="chip">JavaScript</span><span class="chip">HTML &amp; CSS</span>
+      <span class="chip">Docker</span><span class="chip">Git / GitHub</span><span class="chip">Leaflet</span>
+      <span class="chip">Chart.js</span><span class="chip">SheetJS (xlsx)</span><span class="chip">jsPDF</span>
+      <span class="chip">PowerShell</span><span class="chip">REST / APIs</span><span class="chip">PWA</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="contact">
+  <div class="wrap">
+    <div class="kicker" style="color:var(--accent-2)">Contacto</div>
+    <h2>¿Tenés un proyecto en mente?</h2>
+    <p class="sub" style="margin:0 auto 26px">Dashboards, ticketeras o sistemas internos a medida.
+      Respondo rápido y trabajo 100% remoto.</p>
+    <div class="cta">
+      <a class="btn primary" href="mailto:tu@email.com">Escribime</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/tu-usuario" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/tu-usuario" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p class="note">Completá tu email, LinkedIn y GitHub reales en estos botones.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="y"></span> [Tu Nombre] · Desarrollador Full-Stack · Buenos Aires, Argentina</div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>
