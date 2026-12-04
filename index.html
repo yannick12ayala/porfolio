@@ -170,6 +170,15 @@
   .phone .tbody{height:244px;padding:12px 12px;font-size:.6rem;line-height:1.7}
   @media(max-width:620px){.devices{max-width:440px}.devices-band{padding-bottom:34px}.phone{position:static;width:72%;margin:24px auto 0;right:auto;bottom:auto}}
 
+  /* ---- code spotlight background ---- */
+  .codebg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:flex;gap:30px;padding:0 20px;
+    -webkit-mask-image:radial-gradient(circle 150px at var(--mx,-600px) var(--my,-600px),#000 0%,rgba(0,0,0,.45) 58%,transparent 100%);
+    mask-image:radial-gradient(circle 150px at var(--mx,-600px) var(--my,-600px),#000 0%,rgba(0,0,0,.45) 58%,transparent 100%)}
+  .codebg .col{flex:0 0 220px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;
+    color:rgba(230,181,102,.72);white-space:pre-wrap;word-break:break-word;animation:codescroll linear infinite;will-change:transform}
+  @keyframes codescroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  @media (prefers-reduced-motion:reduce){.codebg .col{animation:none}}
+
   /* lightbox */
   .lb{position:fixed;inset:0;background:rgba(5,5,7,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:28px;cursor:zoom-out;backdrop-filter:blur(4px)}
   .lb.open{display:flex}
@@ -183,6 +192,8 @@
 </style>
 </head>
 <body>
+
+<div class="codebg" id="codebg" aria-hidden="true"></div>
 
 <header class="nav">
   <div class="wrap">
@@ -451,6 +462,57 @@
     {text:'✓ camaras-dashboard  Running',ok:true},
     {text:'Deploy OK ✦',ok:true}
   ],40);
+  // code spotlight background
+  (function(){
+    const codebg=document.getElementById('codebg');
+    if(!codebg)return;
+    const base=
+`// camaras-dashboard · server.js
+const express = require('express')
+const app = express()
+const PORT = process.env.PORT || 80
+
+app.use(session({ maxAge: 12*3600*1000 }))
+
+async function syncOneDrive() {
+  const rows = await readXlsx('Proyecto_Camaras_5.xlsx')
+  for (const r of rows) {
+    await db.upsert('puntos', r.id, r)
+  }
+  log('ok ' + rows.length + ' puntos cargados')
+}
+
+app.get('/api/puntos', auth('tecnico'), (req, res) => {
+  res.json(store.puntos)
+})
+
+app.post('/api/estado/:id', auth('tecnico'), (req, res) => {
+  store.setEstado(req.params.id, req.body)
+  notifyByMail(req.params.id)
+  res.json({ ok: true })
+})
+
+setInterval(syncOneDrive, 5*60*1000)
+app.listen(PORT, () => log('listening on ' + PORT))
+`;
+    const block=(base+'\n').repeat(4);
+    const cols=Math.ceil(window.innerWidth/230)+1;
+    for(let i=0;i<cols;i++){
+      const c=document.createElement('div');
+      c.className='col';
+      c.textContent=block+block;
+      c.style.animationDuration=(44+(i%5)*8)+'s';
+      c.style.animationDelay=(-i*5)+'s';
+      if(i%2) c.style.color='rgba(120,205,150,.68)';
+      codebg.appendChild(c);
+    }
+    let mx=0,my=0,tick=false;
+    window.addEventListener('pointermove',e=>{
+      mx=e.clientX;my=e.clientY;
+      if(!tick){tick=true;requestAnimationFrame(()=>{codebg.style.setProperty('--mx',mx+'px');codebg.style.setProperty('--my',my+'px');tick=false;});}
+    });
+  })();
+
   typeSeq(document.getElementById('term-mobile'),[
     {cmd:'gradlew build'},
     {text:'BUILD SUCCESSFUL',ok:true},
