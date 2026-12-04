@@ -142,6 +142,34 @@
   .fstatus.ok{color:#58d08a}.fstatus.err{color:#e67a7a}
   .hp{position:absolute!important;left:-9999px;opacity:0}
 
+  /* ---- devices scene ---- */
+  .devices-band{padding:34px 0 86px}
+  .devices{position:relative;max-width:840px;margin:0 auto}
+  .laptop{width:100%;max-width:740px;margin:0 auto;filter:drop-shadow(0 34px 60px rgba(0,0,0,.5))}
+  .laptop .screen{background:#05070a;border:12px solid #191b22;border-bottom:4px solid #191b22;border-radius:16px 16px 0 0;overflow:hidden}
+  .laptop .deck{height:15px;background:linear-gradient(#24262f,#111218);border-radius:0 0 11px 11px;position:relative;margin:0 -26px}
+  .laptop .deck::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:96px;height:7px;background:#0c0d12;border-radius:0 0 8px 8px}
+  .term{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;background:#0a0c10;color:#d6e2da}
+  .tbar{display:flex;align-items:center;gap:7px;padding:9px 13px;background:#14161d;border-bottom:1px solid rgba(255,255,255,.06)}
+  .tbar i{width:11px;height:11px;border-radius:50%;background:#3a3d48}
+  .tbar i:nth-child(1){background:#ff5f57}.tbar i:nth-child(2){background:#febc2e}.tbar i:nth-child(3){background:#28c840}
+  .tbar span{margin-left:10px;font-size:.72rem;color:#6b6f7d}
+  .tbody{padding:16px 18px;height:300px;overflow:hidden;font-size:.82rem;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+  @media(max-width:600px){.tbody{height:240px;font-size:.74rem}}
+  .tline{opacity:0;animation:fade .2s forwards}
+  @keyframes fade{to{opacity:1}}
+  .pr{color:var(--accent);font-weight:600}
+  .cmd{color:#f1eee7}
+  .out{color:#828da3}
+  .ok{color:#58d08a}
+  .cur{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:-2px;margin-left:3px;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .phone{position:absolute;right:-4px;bottom:-40px;width:160px;border:9px solid #191b22;border-radius:28px;background:#05070a;box-shadow:0 26px 54px rgba(0,0,0,.55);overflow:hidden}
+  .phone .notch{height:20px;background:#191b22;position:relative}
+  .phone .notch::after{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:46px;height:6px;border-radius:6px;background:#0a0b0f}
+  .phone .tbody{height:244px;padding:12px 12px;font-size:.6rem;line-height:1.7}
+  @media(max-width:620px){.devices{max-width:440px}.devices-band{padding-bottom:34px}.phone{position:static;width:72%;margin:24px auto 0;right:auto;bottom:auto}}
+
   /* lightbox */
   .lb{position:fixed;inset:0;background:rgba(5,5,7,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:28px;cursor:zoom-out;backdrop-filter:blur(4px)}
   .lb.open{display:flex}
@@ -184,6 +212,28 @@
     <div class="metric"><div class="n serif">+6</div><div class="l">perfiles de usuario distintos</div></div>
     <div class="metric"><div class="n serif">24/7</div><div class="l">operación con backups</div></div>
     <div class="metric"><div class="n serif">100%</div><div class="l">trabajo remoto</div></div>
+  </div>
+</div>
+
+<div class="devices-band">
+  <div class="wrap reveal">
+    <div class="devices">
+      <div class="laptop">
+        <div class="screen">
+          <div class="term">
+            <div class="tbar"><i></i><i></i><i></i><span>zsh — ~/proyecto-camaras</span></div>
+            <div class="tbody" id="term-pc"></div>
+          </div>
+        </div>
+        <div class="deck"></div>
+      </div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="term">
+          <div class="tbody" id="term-mobile"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -366,6 +416,49 @@
     }catch(err){fstatus.className='fstatus err';fstatus.textContent='No se pudo enviar. Revisá tu conexión e intentá otra vez.';}
     finally{btn.disabled=false;}
   });
+
+  // animated terminals
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  async function typeSeq(el,seq,speed){
+    if(!el)return;
+    while(true){
+      el.innerHTML='';
+      for(const step of seq){
+        const line=document.createElement('div');line.className='tline';el.appendChild(line);
+        if(step.cmd!==undefined){
+          const p=document.createElement('span');p.className='pr';p.textContent='$ ';line.appendChild(p);
+          const c=document.createElement('span');c.className='cmd';line.appendChild(c);
+          for(const ch of step.cmd){c.textContent+=ch;el.scrollTop=el.scrollHeight;await sleep(speed);}
+          await sleep(300);
+        }else{
+          line.className+=' '+(step.ok?'ok':'out');line.textContent=step.text;el.scrollTop=el.scrollHeight;await sleep(step.d||230);
+        }
+      }
+      const cur=document.createElement('span');cur.className='cur';el.appendChild(cur);
+      await sleep(2800);
+    }
+  }
+  typeSeq(document.getElementById('term-pc'),[
+    {cmd:'git pull origin main'},
+    {text:'Already up to date.'},
+    {cmd:'npm install'},
+    {text:'added 142 packages in 3.1s'},
+    {cmd:'node server.js'},
+    {text:'▸ Servidor escuchando en el puerto 80'},
+    {text:'▸ Sincronizando datos desde OneDrive…'},
+    {text:'✓ 310 puntos cargados',ok:true},
+    {cmd:'docker compose up -d --build'},
+    {text:'✓ camaras-dashboard  Running',ok:true},
+    {text:'Deploy OK ✦',ok:true}
+  ],40);
+  typeSeq(document.getElementById('term-mobile'),[
+    {cmd:'gradlew build'},
+    {text:'BUILD SUCCESSFUL',ok:true},
+    {text:'✓ app-release.apk'},
+    {cmd:'adb install app'},
+    {text:'Success',ok:true},
+    {text:'▸ App corriendo',ok:true}
+  ],46);
 </script>
 </body>
 </html>
