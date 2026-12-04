@@ -128,6 +128,20 @@
   footer{padding:34px 0;text-align:center;color:var(--faint);font-size:.84rem;border-top:1px solid var(--line)}
   footer b{color:var(--muted);font-weight:500}
 
+  .cform{max-width:540px;margin:32px auto 0;text-align:left;display:grid;gap:15px}
+  .cform .row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  @media(max-width:560px){.cform .row{grid-template-columns:1fr}}
+  .cform label{font-size:.78rem;color:var(--muted);margin-bottom:6px;display:block;letter-spacing:.3px}
+  .cform input,.cform textarea{width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;
+    padding:12px 14px;color:var(--txt);font-family:inherit;font-size:.95rem;transition:border-color .2s}
+  .cform input:focus,.cform textarea:focus{outline:none;border-color:var(--accent-line)}
+  .cform textarea{min-height:130px;resize:vertical}
+  .cform button{justify-self:start;border:0;cursor:pointer}
+  .cform button:disabled{opacity:.6;cursor:default}
+  .fstatus{font-size:.92rem;margin-top:6px;min-height:1.3em}
+  .fstatus.ok{color:#58d08a}.fstatus.err{color:#e67a7a}
+  .hp{position:absolute!important;left:-9999px;opacity:0}
+
   /* lightbox */
   .lb{position:fixed;inset:0;background:rgba(5,5,7,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:28px;cursor:zoom-out;backdrop-filter:blur(4px)}
   .lb.open{display:flex}
@@ -300,11 +314,22 @@
   <div class="wrap reveal">
     <span class="snum">05</span>
     <h2 class="serif">¿Tenés un proyecto en mente?</h2>
-    <p>Dashboards, ticketeras o sistemas internos a medida. Respondo rápido y trabajo 100% remoto.</p>
-    <div class="cta">
-      <a class="btn primary" href="mailto:tu@email.com">Escribime <span class="arrow">→</span></a>
-    </div>
-    <p class="note">Completá tu email, LinkedIn y GitHub reales en estos botones.</p>
+    <p>Dashboards, ticketeras o sistemas internos a medida. Respondo rápido y trabajo 100% remoto.
+      Dejame tu mensaje y te respondo a la brevedad.</p>
+
+    <form class="cform" id="cform">
+      <!-- Pegá acá tu Access Key de web3forms.com (tu mail queda oculto, no aparece en la página) -->
+      <input type="hidden" name="access_key" value="TU_ACCESS_KEY_AQUI">
+      <input type="hidden" name="subject" value="Nuevo mensaje desde el portfolio">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+      <div class="row">
+        <div><label for="n">Nombre</label><input id="n" type="text" name="name" required></div>
+        <div><label for="e">Tu email</label><input id="e" type="email" name="email" required></div>
+      </div>
+      <div><label for="m">Mensaje</label><textarea id="m" name="message" required></textarea></div>
+      <button class="btn primary" type="submit">Enviar mensaje <span class="arrow">→</span></button>
+      <div class="fstatus" id="fstatus" role="status" aria-live="polite"></div>
+    </form>
   </div>
 </section>
 
@@ -322,6 +347,24 @@
   document.querySelectorAll('.zoom').forEach(img=>img.addEventListener('click',()=>{lbimg.src=img.src;lb.classList.add('open')}));
   lb.addEventListener('click',()=>lb.classList.remove('open'));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
+
+  const cform=document.getElementById('cform'),fstatus=document.getElementById('fstatus');
+  cform.addEventListener('submit',async(e)=>{
+    e.preventDefault();
+    const btn=cform.querySelector('button');
+    const key=cform.querySelector('[name=access_key]').value;
+    if(key.includes('TU_ACCESS_KEY')){fstatus.className='fstatus err';fstatus.textContent='Falta cargar la Access Key del formulario.';return;}
+    btn.disabled=true;fstatus.className='fstatus';fstatus.textContent='Enviando…';
+    try{
+      const res=await fetch('https://api.web3forms.com/submit',{method:'POST',
+        headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify(Object.fromEntries(new FormData(cform)))});
+      const data=await res.json();
+      if(data.success){fstatus.className='fstatus ok';fstatus.textContent='¡Gracias! Tu mensaje fue enviado. Te respondo pronto.';cform.reset();}
+      else{fstatus.className='fstatus err';fstatus.textContent='No se pudo enviar. Probá de nuevo en un momento.';}
+    }catch(err){fstatus.className='fstatus err';fstatus.textContent='No se pudo enviar. Revisá tu conexión e intentá otra vez.';}
+    finally{btn.disabled=false;}
+  });
 </script>
 </body>
 </html>
